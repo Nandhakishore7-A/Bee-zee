@@ -5,6 +5,10 @@
 <label for="mode">Workspace</label><select id="mode"><option value="council">Council debate</option><option value="simulate">Simulate stakeholder reactions</option><option value="build">Build an HTML prototype</option></select><br><button id="go">Run</button><button id="carry" hidden>Add findings to brief</button><p role="status" id="message"></p><pre id="output"></pre><iframe hidden id="preview" sandbox="allow-scripts" title="Generated prototype"></iframe></main>
 <script>
 const el=id=>document.getElementById(id);
+if ('__TOKEN__' === ['__','TOKEN','__'].join('')){
+ el('go').disabled=true;
+ el('message').append('Live AI requires the Python server. ',Object.assign(document.createElement('a'),{href:'./textile-preview.html',textContent:'Open the interactive fabric demo'}));
+}
 el('carry').onclick=()=>{el('brief').value+='\n\n'+el('output').textContent;el('carry').hidden=true};
 el('go').onclick=async()=>{
  const brief=el('brief').value.trim(),mode=el('mode').value;

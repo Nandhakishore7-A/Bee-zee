@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blaster Bee</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2ea;color:#28271d;font:17px system-ui}main{max-width:900px;margin:6vh auto;padding:24px}h1{font-size:clamp(44px,8vw,86px);letter-spacing:-.07em;margin:0 0 1rem}label{display:block;margin:16px 0 6px;font-weight:650}textarea,select,button{font:inherit;border:1px solid #797868;border-radius:7px;padding:10px}textarea,iframe{width:100%}button{background:#ffcf41;cursor:pointer;margin:12px 8px 0 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}iframe{background:white;height:420px;border:1px solid #aaa}
+</style><main><h1>Blaster Bee</h1><label for="brief">Project brief</label><textarea id="brief" rows="5" placeholder="What are you building, and for whom?"></textarea>
+<label for="mode">Workspace</label><select id="mode"><option value="council">Council debate</option><option value="simulate">Simulate stakeholder reactions</option><option value="build">Build an HTML prototype</option></select><br><button id="go">Run</button><button id="carry" hidden>Add findings to brief</button><p role="status" id="message"></p><pre id="output"></pre><iframe hidden id="preview" sandbox="allow-scripts" title="Generated prototype"></iframe></main>
+<script>
+const el=id=>document.getElementById(id);
+el('carry').onclick=()=>{el('brief').value+='\n\n'+el('output').textContent;el('carry').hidden=true};
+el('go').onclick=async()=>{
+ const brief=el('brief').value.trim(),mode=el('mode').value;
+ if(!brief){el('brief').focus();return}
+ el('go').disabled=true;el('carry').hidden=true;el('preview').hidden=true;el('output').textContent='';el('message').textContent='Working…';
+ try{
+ const response=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':'__TOKEN__'},body:JSON.stringify({mode,brief})});
+ const result=await response.text();if(!response.ok)throw Error(result);
+ el('output').textContent=result;
+ if(mode==='build'){el('preview').srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; script-src &apos;unsafe-inline&apos;; style-src &apos;unsafe-inline&apos;; img-src data:">'+result;el('preview').hidden=false}else{el('carry').hidden=false}
+ el('message').textContent=mode==='simulate'?'Hypothetical reactions for planning customer interviews.':'Complete';
+ }catch(error){el('message').textContent=error.message}finally{el('go').disabled=false}
+};
+</script></html>
